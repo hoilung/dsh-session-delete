@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Remove session",
+    "description": "Adds a separated Delete session action to the workspace session menu. By default it only removes the session from workspace lists and keeps its stored data; the confirmation dialog offers an unchecked 'also delete from disk' option for physical removal of the session's on-disk content.",
+    "detail": "docs/DETAIL.md"
+  }
+}
