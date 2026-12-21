@@ -6,18 +6,37 @@
  *   (slot `sidebar.workspaces.session.menu.item`), rendered before the built-in Archive action.
  * - Replicates the built-in destructive menu-row styling (hover/focus fill, radius, spacing).
  * - Shows a self-contained confirmation dialog in `shell.overlay` before calling the Host remove.
+ *
+ * No third-party runtime dependency: the descriptor's `create` factories are inert
+ * stand-ins. The Client gateway only checks `mode === 'strict'` and never invokes
+ * them, and the Host decodes this endpoint through the SRC-JSON path, so no Zod
+ * schema is ever parsed here.
  */
 window.__ModuleLoader__.load({
-  id: '@local/session-delete',
+  id: '@hoilung/dsh-session-delete',
   factory(require) {
     const React = require('react')
-    const z = require('zod')
     const h = React.createElement
     const NS = 'sessionDelete'
 
+    /**
+     * Inert Zod-compatible stand-in. The schema contract is described by the
+     * `jsonSchema` field beside it; nothing calls `parse` on this endpoint.
+     * @returns a never-throwing validator stub.
+     */
+    function schemaStub() {
+      return {
+        parse: value => value,
+        safeParse: value => ({ success: true, data: value }),
+        optional: () => schemaStub(),
+        nonoptional: () => schemaStub(),
+        readonly: () => schemaStub(),
+      }
+    }
+
     // Minimal copy of createTypertRemoteInfo (dsh-typert-protocol/remote-info.ts).
     // Only `descriptors` is consumed when a Client mounts a contribution.
-    function createTypertRemoteInfo(spec, zod) {
+    function createTypertRemoteInfo(spec) {
       const descriptors = []
       const methods = Object.create(null)
       for (const [endpoint, definition] of Object.entries(spec.methods)) {
@@ -27,15 +46,9 @@ window.__ModuleLoader__.load({
         const parameters = definition.parameters.map(p => ({ ...p, wire: p.wire ?? p.name }))
         const descriptor = { ...definition, id: `${spec.package}#${endpoint}`, namespace, method, parameters }
         if (definition.invocation.kind === 'direct') {
-          descriptor.input = (options) => {
-            const strict = options?.strict === true
-            const shape = Object.fromEntries(parameters.map((p) => {
-              const codec = strict ? p.strictCodec : p.codec
-              const value = typeof codec.create === 'function' ? codec.create() : zod.any()
-              const optional = p.source === 'json' && p.acceptsUndefined === true
-              return [p.wire, optional ? value.optional() : value.nonoptional()]
-            }))
-            return { create: () => zod.strictObject(shape) }
+          descriptor.input = () => {
+            // Named-input parser: never consulted by the Client gateway.
+            return schemaStub()
           }
           descriptor.invoke = (remote, input, signal) => {
             const values = parameters.map(p => input[p.wire])
@@ -50,23 +63,16 @@ window.__ModuleLoader__.load({
       return { package: spec.package, descriptors, methods }
     }
 
-    const requestSchema = () => z.object({
-      sessionId: z.string(), physical: z.boolean().optional(),
-    }).readonly()
     const requestCodec = {
-      mode: 'strict', typeSymbol: 'DeleteSessionRequest', create: requestSchema,
+      mode: 'strict', typeSymbol: 'DeleteSessionRequest', create: schemaStub,
       jsonSchema: {
         type: 'object',
         properties: { sessionId: { type: 'string' }, physical: { type: 'boolean' } },
         required: ['sessionId'], additionalProperties: false,
       },
     }
-    const resultSchema = () => z.object({
-      ok: z.boolean(), sessionId: z.string(), removed: z.array(z.string()),
-      deleted: z.array(z.string()).optional(), error: z.string().optional(),
-    })
     const resultCodec = {
-      mode: 'strict', typeSymbol: 'DeleteSessionResult', create: resultSchema,
+      mode: 'strict', typeSymbol: 'DeleteSessionResult', create: schemaStub,
       jsonSchema: {
         type: 'object',
         properties: {
@@ -80,7 +86,7 @@ window.__ModuleLoader__.load({
     }
 
     const binding = createTypertRemoteInfo({
-      package: '@local/session-delete',
+      package: '@hoilung/dsh-session-delete',
       methods: {
         'sessionDelete/delete': {
           service: 'sessionDelete',
@@ -94,7 +100,7 @@ window.__ModuleLoader__.load({
           sourceLocation: { file: 'client.js', line: 1, column: 1 },
         },
       },
-    }, z)
+    })
 
     // Dictionaries registered with the host locale service. Keys follow the
     // shared common vocabulary for generic words and this namespace for the

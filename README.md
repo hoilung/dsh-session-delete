@@ -34,7 +34,15 @@ DSH 内置的会话菜单只有 **归档**（隐藏但保留数据），没有�
 
 ## 安装
 
-### 方式一：本地目录安装（开发用）
+### 方式一：npm 安装（发布后）
+
+```bash
+dsh plugin --profile desktop add @hoilung/dsh-session-delete
+```
+
+或在 DSH 插件管理器中搜索包名 `@hoilung/dsh-session-delete` 安装。
+
+### 方式二：本地目录安装（开发用）
 
 ```bash
 # 在 DSH 中通过插件管理器安装本地目录，或让其链接进当前 profile
@@ -43,11 +51,13 @@ DSH 内置的会话菜单只有 **归档**（隐藏但保留数据），没有�
 
 安装后如提示 `restart-required`，完全退出并重启 DSH 即可加载 Host 端插件。
 
-### 方式二：手动登记到 profile
+### 方式三：手动登记到 profile
 
 1. 把本仓库放到任意位置。
-2. 在 profile 的 `package.json` 中把它加入 `dsh.profile.bundles`，并在 `dependencies` 里添加 `"@local/session-delete": "link:<本仓库绝对路径>"`。
+2. 在 profile 的 `package.json` 中把它加入 `dsh.profile.bundles`，并在 `dependencies` 里添加 `"@hoilung/dsh-session-delete": "link:<本仓库绝对路径>"`。
 3. 安装依赖并重启 DSH。
+
+> 本插件**没有第三方运行时依赖**（不依赖 zod，Remote 描述符用内置的惰性空壳），因此安装时不需要额外的依赖解析。
 
 ## 使用
 

@@ -1,9 +1,25 @@
 {
-  "name": "@local/session-delete",
+  "name": "@hoilung/dsh-session-delete",
   "version": "1.0.0",
-  "private": true,
   "description": "Adds a separated Delete session action to the workspace session menu; removes the session from the list by default, with an opt-in physical deletion from disk.",
   "type": "module",
+  "license": "MIT",
+  "author": "hoilung",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hoilung/dsh-session-delete.git"
+  },
+  "homepage": "https://github.com/hoilung/dsh-session-delete#readme",
+  "bugs": {
+    "url": "https://github.com/hoilung/dsh-session-delete/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "session",
+    "delete"
+  ],
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
