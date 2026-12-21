@@ -1,6 +1,10 @@
 # dsh-session-delete
 
+[![npm version](https://img.shields.io/npm/v/@hoilung/dsh-session-delete.svg)](https://www.npmjs.com/package/@hoilung/dsh-session-delete)
+
 一个 DeepSeek Harness（DSH）插件：在工作区的会话右键菜单里增加 **「删除会话」** 选项，默认只把会话从列表移除，勾选后可**物理删除**磁盘上该会话的数据。
+
+已发布到 npm：[`@hoilung/dsh-session-delete`](https://www.npmjs.com/package/@hoilung/dsh-session-delete)。
 
 > A DSH plugin that adds a **Delete session** action to the workspace session menu. By default it only removes the session from the list; an opt-in checkbox also erases the session's on-disk data.
 
@@ -34,7 +38,7 @@ DSH 内置的会话菜单只有 **归档**（隐藏但保留数据），没有�
 
 ## 安装
 
-### 方式一：npm 安装（发布后）
+### 方式一：npm 安装（已发布）
 
 ```bash
 dsh plugin --profile desktop add @hoilung/dsh-session-delete
